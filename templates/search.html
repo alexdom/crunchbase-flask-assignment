@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crunchbase City Explorer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="layout">
+    <header class="hero">
+      <div class="eyebrow"><span class="dot"></span> DATA EXPLORER · QUESTION 5</div>
+      <h1>Discover companies<br><span>by city.</span></h1>
+      <p>Explore organizations in the Crunchbase dataset. Enter a city to see matching company profiles and their JSON records.</p>
+    </header>
+
+    <section class="panel search-panel" aria-labelledby="search-title">
+      <div class="section-top"><div><div class="overline">SEARCH DIRECTORY</div><h2 id="search-title">Where are you looking?</h2></div><span class="tag">United States & worldwide</span></div>
+      <form method="post" action="{{ url_for('home') }}" class="search-form">
+        <label for="city">City name</label>
+        <div class="form-row"><input id="city" name="city" type="text" required maxlength="120" placeholder="e.g. Seattle, Boston, New York" value="{{ city }}" autocomplete="address-level2"><button type="submit">Search <span aria-hidden="true">→</span></button></div>
+        <div class="suggestions">Try <span>Seattle</span>, <span>San Francisco</span>, or <span>New York</span></div>
+      </form>
+      {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    </section>
+
+    {% if companies is not none %}
+    <section class="results" aria-live="polite" aria-labelledby="results-title">
+      <div class="results-heading"><div><div class="overline">SEARCH RESULTS</div><h2 id="results-title">{{ city }} <span class="count">{{ companies|length }} found</span></h2></div><a class="api-link" href="{{ url_for('companies_api', city=city) }}" target="_blank" rel="noopener">View JSON API ↗</a></div>
+      {% if companies %}
+      <div class="cards">
+        {% for company in companies %}
+        <article class="company-card">
+          <div class="card-top"><div class="monogram">{{ (company.name or '?')[:1]|upper }}</div><div class="company-info"><h3>{{ company.name }}</h3><p>{{ company.city or 'Unknown city' }}{% if company.region %}, {{ company.region }}{% endif %}{% if company.country_code %} · {{ company.country_code }}{% endif %}</p></div></div>
+          {% if company.short_description %}<p class="description">{{ company.short_description }}</p>{% else %}<p class="description muted">No company description available.</p>{% endif %}
+          <div class="card-bottom">
+            {% if company.homepage_url and (company.homepage_url.startswith('http://') or company.homepage_url.startswith('https://')) %}<a href="{{ company.homepage_url }}" rel="noopener noreferrer" target="_blank">Visit website ↗</a>{% else %}<span class="muted">Website unavailable</span>{% endif %}
+            <details><summary>JSON record</summary><pre>{{ company|tojson(indent=2) }}</pre></details>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}<div class="empty"><div class="empty-icon">⌕</div><h3>No companies found</h3><p>Try another city name or check its spelling.</p></div>{% endif %}
+    </section>
+    {% else %}
+    <section class="welcome"><div class="welcome-icon">⌕</div><div><strong>Your next discovery starts here</strong><p>Search for a city above to explore company records.</p></div></section>
+    {% endif %}
+    <footer>Crunchbase CSV Explorer <span>·</span> Flask + Pandas <span>·</span> Local development project</footer>
+  </main>
+</body>
+</html>
